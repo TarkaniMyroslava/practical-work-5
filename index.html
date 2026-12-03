@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практична робота №5 — SPA на чистому JavaScript</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Статична частина інтерфейсу: header не змінюється при навігації -->
+  <header class="site-header">
+    <div class="site-header__top">
+      <a class="brand" href="#catalog">Studio<span>.</span>Tarkani</a>
+
+      <!-- State Monitor: таймер сесії. Якщо він не скидається при переходах — стан зберігається -->
+      <div class="state-monitor" role="timer" aria-live="off">
+        <span class="state-monitor__label">Час сесії</span>
+        <output class="state-monitor__value" id="session-timer">00:00:00</output>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="main-nav" aria-label="Основна навігація">
+      <a class="main-nav__link" href="#catalog">Каталог</a>
+      <a class="main-nav__link" href="#about">Про проєкт</a>
+      <a class="main-nav__link" href="#feedback">Зворотний зв'язок</a>
+    </nav>
+  </header>
+
+  <main class="site-main">
+
+    <!-- Розділ 1: початково активний -->
+    <section class="page" id="catalog" aria-labelledby="catalog-title">
+      <h1 id="catalog-title">Каталог робіт</h1>
+      <p class="lead">Добірка умовних проєктів графічного дизайнера. Перейдіть в інший розділ і поверніться — таймер вгорі продовжує йти.</p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card__cover card__cover--a"></div>
+          <h2 class="card__title">Айдентика кав'ярні</h2>
+          <p class="card__text">Логотип, палітра, пакування та меню.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--b"></div>
+          <h2 class="card__title">Афіша фестивалю</h2>
+          <p class="card__text">Типографічний постер і серія для соцмереж.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--c"></div>
+          <h2 class="card__title">Мобільний застосунок</h2>
+          <p class="card__text">UI-кіт, іконки та екрани онбордингу.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--d"></div>
+          <h2 class="card__title">Обкладинка альбому</h2>
+          <p class="card__text">Ілюстрація та верстка буклета.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Розділ 2: прихований засобами CSS -->
+    <section class="page is-hidden" id="about" aria-labelledby="about-title">
+      <h1 id="about-title">Про проєкт</h1>
+      <p class="lead">Демонстраційний односторінковий застосунок (SPA) для практичної роботи №5.</p>
+
+      <dl class="spec">
+        <div class="spec__row"><dt>Архітектура</dt><dd>SPA, клієнтська маршрутизація</dd></div>
+        <div class="spec__row"><dt>Підхід</dt><dd>Хеш-маршрутизація (подія <code>hashchange</code>)</dd></div>
+        <div class="spec__row"><dt>Технології</dt><dd>HTML5, CSS3, Vanilla JS (ES6+)</dd></div>
+        <div class="spec__row"><dt>Глобальний стан</dt><dd>Таймер сесії на <code>setInterval()</code></dd></div>
+        <div class="spec__row"><dt>Залежності</dt><dd>Відсутні</dd></div>
+      </dl>
+    </section>
+
+    <!-- Розділ 3: прихований засобами CSS -->
+    <section class="page is-hidden" id="feedback" aria-labelledby="feedback-title">
+      <h1 id="feedback-title">Зворотний зв'язок</h1>
+      <p class="lead">Почніть вводити текст, перейдіть в інший розділ і поверніться — введені дані збережуться.</p>
+
+      <form class="form" id="feedback-form" novalidate>
+        <label class="form__field">
+          <span>Ім'я</span>
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label class="form__field">
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label class="form__field">
+          <span>Повідомлення</span>
+          <textarea name="message" rows="5" required></textarea>
+        </label>
+        <button class="btn" type="submit">Надіслати</button>
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Практична робота №5 · Виконала: Мирослава Таркані</p>
+  </footer>
+
+</body>
+</html>

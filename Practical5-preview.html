@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практична робота №5 — SPA на чистому JavaScript</title>
+  <style>
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --text: #1c1c1e;
+  --muted: #6b6b70;
+  --accent: #3d3bf3;
+  --accent-soft: #e9e9fe;
+  --border: #e3e1dc;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Допоміжний селектор приховування секцій */
+.is-hidden { display: none; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__top {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 24px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand span { color: var(--accent); }
+
+.state-monitor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.state-monitor__label { color: var(--muted); }
+.state-monitor__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- Навігація ---------- */
+.main-nav {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  gap: 4px;
+}
+
+.main-nav__link {
+  padding: 10px 16px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.main-nav__link:hover { color: var(--text); }
+.main-nav__link.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.main-nav__link:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Контент ---------- */
+.site-main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+.lead { margin: 0 0 32px; color: var(--muted); max-width: 60ch; }
+
+/* Каталог */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+}
+.card {
+  padding: 12px 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.card__cover {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 14px;
+  border-radius: 10px;
+}
+.card__cover--a { background: linear-gradient(135deg, #3d3bf3, #9b8cff); }
+.card__cover--b { background: linear-gradient(135deg, #ff7a59, #ffc371); }
+.card__cover--c { background: linear-gradient(135deg, #14b8a6, #86efac); }
+.card__cover--d { background: linear-gradient(135deg, #1c1c1e, #6b6b70); }
+.card__title { margin: 0 4px 4px; font-size: 1.05rem; }
+.card__text { margin: 0 4px; color: var(--muted); font-size: 0.92rem; }
+
+/* Про проєкт */
+.spec {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.spec__row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.spec__row:last-child { border-bottom: 0; }
+.spec dt { color: var(--muted); }
+.spec dd { margin: 0; font-weight: 500; }
+code {
+  padding: 1px 6px;
+  background: var(--accent-soft);
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+
+/* Форма */
+.form { max-width: 480px; display: grid; gap: 16px; }
+.form__field { display: grid; gap: 6px; font-weight: 500; font-size: 0.92rem; }
+.form__field input,
+.form__field textarea {
+  padding: 11px 14px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.form__field input:focus,
+.form__field textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.form__field.is-invalid input,
+.form__field.is-invalid textarea { border-color: #d92d20; }
+
+.btn {
+  justify-self: start;
+  padding: 12px 24px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(1.1); }
+.form__status { margin: 0; min-height: 1.5em; font-size: 0.92rem; }
+.form__status.is-error { color: #d92d20; }
+.form__status.is-ok { color: #0f8a5f; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.site-footer p { margin: 0; }
+
+@media (max-width: 560px) {
+  .site-header__top { flex-wrap: wrap; }
+  .main-nav { overflow-x: auto; }
+  .spec__row { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+  
+</head>
+<body>
+
+  <!-- Статична частина інтерфейсу: header не змінюється при навігації -->
+  <header class="site-header">
+    <div class="site-header__top">
+      <a class="brand" href="#catalog">Studio<span>.</span>Tarkani</a>
+
+      <!-- State Monitor: таймер сесії. Якщо він не скидається при переходах — стан зберігається -->
+      <div class="state-monitor" role="timer" aria-live="off">
+        <span class="state-monitor__label">Час сесії</span>
+        <output class="state-monitor__value" id="session-timer">00:00:00</output>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="main-nav" aria-label="Основна навігація">
+      <a class="main-nav__link" href="#catalog">Каталог</a>
+      <a class="main-nav__link" href="#about">Про проєкт</a>
+      <a class="main-nav__link" href="#feedback">Зворотний зв'язок</a>
+    </nav>
+  </header>
+
+  <main class="site-main">
+
+    <!-- Розділ 1: початково активний -->
+    <section class="page" id="catalog" aria-labelledby="catalog-title">
+      <h1 id="catalog-title">Каталог робіт</h1>
+      <p class="lead">Добірка умовних проєктів графічного дизайнера. Перейдіть в інший розділ і поверніться — таймер вгорі продовжує йти.</p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card__cover card__cover--a"></div>
+          <h2 class="card__title">Айдентика кав'ярні</h2>
+          <p class="card__text">Логотип, палітра, пакування та меню.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--b"></div>
+          <h2 class="card__title">Афіша фестивалю</h2>
+          <p class="card__text">Типографічний постер і серія для соцмереж.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--c"></div>
+          <h2 class="card__title">Мобільний застосунок</h2>
+          <p class="card__text">UI-кіт, іконки та екрани онбордингу.</p>
+        </article>
+        <article class="card">
+          <div class="card__cover card__cover--d"></div>
+          <h2 class="card__title">Обкладинка альбому</h2>
+          <p class="card__text">Ілюстрація та верстка буклета.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Розділ 2: прихований засобами CSS -->
+    <section class="page is-hidden" id="about" aria-labelledby="about-title">
+      <h1 id="about-title">Про проєкт</h1>
+      <p class="lead">Демонстраційний односторінковий застосунок (SPA) для практичної роботи №5.</p>
+
+      <dl class="spec">
+        <div class="spec__row"><dt>Архітектура</dt><dd>SPA, клієнтська маршрутизація</dd></div>
+        <div class="spec__row"><dt>Підхід</dt><dd>Хеш-маршрутизація (подія <code>hashchange</code>)</dd></div>
+        <div class="spec__row"><dt>Технології</dt><dd>HTML5, CSS3, Vanilla JS (ES6+)</dd></div>
+        <div class="spec__row"><dt>Глобальний стан</dt><dd>Таймер сесії на <code>setInterval()</code></dd></div>
+        <div class="spec__row"><dt>Залежності</dt><dd>Відсутні</dd></div>
+      </dl>
+    </section>
+
+    <!-- Розділ 3: прихований засобами CSS -->
+    <section class="page is-hidden" id="feedback" aria-labelledby="feedback-title">
+      <h1 id="feedback-title">Зворотний зв'язок</h1>
+      <p class="lead">Почніть вводити текст, перейдіть в інший розділ і поверніться — введені дані збережуться.</p>
+
+      <form class="form" id="feedback-form" novalidate>
+        <label class="form__field">
+          <span>Ім'я</span>
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label class="form__field">
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label class="form__field">
+          <span>Повідомлення</span>
+          <textarea name="message" rows="5" required></textarea>
+        </label>
+        <button class="btn" type="submit">Надіслати</button>
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Практична робота №5 · Виконала: Мирослава Таркані</p>
+  </footer>
+
+<script>
+'use strict';
+
+/* ==========================================================
+   1. Клієнтська маршрутизація (Підхід А: hashchange)
+   ========================================================== */
+
+const DEFAULT_ROUTE = 'catalog';
+
+const sections = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('.main-nav__link');
+
+// Допустимі маршрути беремо з id секцій — окремої таблиці підтримувати не треба
+const routes = new Set(Array.from(sections, (section) => section.id));
+
+function getRouteFromHash() {
+  const route = window.location.hash.slice(1);
+  return routes.has(route) ? route : DEFAULT_ROUTE;
+}
+
+function renderRoute(route) {
+  sections.forEach((section) => {
+    section.classList.toggle('is-hidden', section.id !== route);
+  });
+
+  navLinks.forEach((link) => {
+    const isActive = link.getAttribute('href') === `#${route}`;
+    link.classList.toggle('is-active', isActive);
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => renderRoute(getRouteFromHash()));
+
+// Початкове відображення (в тому числі, якщо сторінку відкрито одразу з #about)
+renderRoute(getRouteFromHash());
+
+
+/* ==========================================================
+   2. State Monitor: таймер сесії
+   Живе у <header>, який ніколи не перемальовується,
+   тому відлік не переривається під час навігації.
+   ========================================================== */
+
+const timerOutput = document.getElementById('session-timer');
+let secondsElapsed = 0;
+
+function formatTime(totalSeconds) {
+  const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSeconds % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+window.setInterval(() => {
+  secondsElapsed += 1;
+  timerOutput.textContent = formatTime(secondsElapsed);
+}, 1000);
+
+
+/* ==========================================================
+   3. Форма зворотного зв'язку (без сервера — лише перевірка стану)
+   ========================================================== */
+
+const form = document.getElementById('feedback-form');
+const statusEl = document.getElementById('form-status');
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  let hasErrors = false;
+  form.querySelectorAll('.form__field').forEach((field) => {
+    const control = field.querySelector('input, textarea');
+    const isValid = control.checkValidity() && control.value.trim() !== '';
+    field.classList.toggle('is-invalid', !isValid);
+    if (!isValid) hasErrors = true;
+  });
+
+  statusEl.classList.toggle('is-error', hasErrors);
+  statusEl.classList.toggle('is-ok', !hasErrors);
+
+  if (hasErrors) {
+    statusEl.textContent = 'Перевірте, будь ласка, виділені поля.';
+    return;
+  }
+
+  statusEl.textContent = 'Дякуємо! Повідомлення прийнято (демонстрація, без відправки на сервер).';
+  form.reset();
+});
+</script>
+</body>
+</html>
